@@ -27,8 +27,8 @@ class TaskStatusViewData {
   final String timeText;
 }
 
-/// Defines the three task states rendered in the overview tab.
-enum TaskStatusType { running, pending, waiting }
+/// Defines the task states rendered in the overview tab.
+enum TaskStatusType { running, pending, waiting, failed }
 
 /// Renders one swipe-to-disable task row for the overview tab.
 class TaskStatusRow extends StatelessWidget {
@@ -132,6 +132,7 @@ class TaskStatusRow extends StatelessWidget {
         alpha: 0.2,
       ),
       TaskStatusType.waiting => scheme.surfaceContainerHigh,
+      TaskStatusType.failed => scheme.errorContainer.withValues(alpha: 0.35),
     };
   }
 
@@ -154,6 +155,7 @@ class TaskStatusRow extends StatelessWidget {
       TaskStatusType.running => Colors.green.withValues(alpha: 0.28),
       TaskStatusType.pending => Colors.orange.withValues(alpha: 0.3),
       TaskStatusType.waiting => scheme.outlineVariant.withValues(alpha: 0.7),
+      TaskStatusType.failed => Colors.red.withValues(alpha: 0.4),
     };
   }
 }

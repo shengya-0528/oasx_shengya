@@ -180,6 +180,7 @@ final Map<String, String> _cn_ui = {
   I18n.homeRunningTask: '运行任务',
   I18n.homePendingTask: '队列任务',
   I18n.homeWaitingTask: '等待任务',
+  I18n.homeFailedTask: '失败重试',
   I18n.loginError: '登录失败',
   I18n.loginErrorMsg: 'OAS连接失败,请确认OAS正在运行',
   I18n.retry: '重试',

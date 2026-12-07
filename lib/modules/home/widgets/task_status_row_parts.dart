@@ -134,8 +134,24 @@ class _TaskTypeIcon extends StatelessWidget {
         Icons.schedule_rounded,
         color: Colors.blueGrey,
       ),
+      TaskStatusType.failed => const Icon(
+        Icons.error_outline_rounded,
+        color: Colors.red,
+      ),
     };
-    return SizedBox(width: 28, height: 28, child: Center(child: icon));
+    final tooltip = switch (type) {
+      TaskStatusType.running => I18n.homeRunningTask.tr,
+      TaskStatusType.pending => I18n.homePendingTask.tr,
+      TaskStatusType.waiting => I18n.homeWaitingTask.tr,
+      TaskStatusType.failed => I18n.homeFailedTask.tr,
+    };
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Center(
+        child: Tooltip(message: tooltip, child: icon),
+      ),
+    );
   }
 }
 

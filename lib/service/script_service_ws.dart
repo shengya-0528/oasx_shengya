@@ -43,6 +43,7 @@ extension ScriptServiceWsX on ScriptService {
     final run = schedule['running'] as Map;
     final pending = schedule['pending'] as List<dynamic>;
     final waiting = schedule['waiting'] as List<dynamic>;
+    final failed = schedule['failed'] as List<dynamic>? ?? const [];
     final runningTask = run.isNotEmpty
         ? TaskItemModel(name, run['name'], run['next_run'])
         : TaskItemModel.empty();
@@ -50,6 +51,19 @@ extension ScriptServiceWsX on ScriptService {
         .map((e) => TaskItemModel(name, e['name'], e['next_run']))
         .toList();
     final waitingList = waiting
+        .map((e) => TaskItemModel(name, e['name'], e['next_run']))
+        .toList();
+    // 失败账本里也可能留着已取消勾选的任务；任务栏只显示当前启用的，
+    // 与 pending/waiting 桶的口径保持一致。旧后端无 enabled 字段时默认显示。
+    final failedList = failed
+        .where((e) {
+          final raw = e is Map ? e['enabled'] : null;
+          if (raw == null) return true;
+          if (raw is bool) return raw;
+          if (raw is num) return raw != 0;
+          if (raw is String) return raw.toLowerCase() == 'true' || raw == '1';
+          return true;
+        })
         .map((e) => TaskItemModel(name, e['name'], e['next_run']))
         .toList();
 
@@ -83,6 +97,7 @@ extension ScriptServiceWsX on ScriptService {
       runningTask: runningTask,
       pendingTaskList: pendingList,
       waitingTaskList: waitingList,
+      failedTaskList: failedList,
       enabledTasks: enables,
     );
   }

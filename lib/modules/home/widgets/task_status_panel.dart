@@ -111,7 +111,9 @@ class _TaskStatusPanelState extends State<TaskStatusPanel> {
   ///
   /// Every pending and waiting task the backend reports is kept, including the
   /// ones scheduled for tomorrow or later; they are merged into a single time
-  /// ordered queue so the whole upcoming plan stays visible.
+  /// ordered queue so the whole upcoming plan stays visible. Failed-ledger
+  /// tasks are included too, so a checked task never silently disappears just
+  /// because the backend suppressed it into the failed bucket.
   List<TaskStatusViewData> _collectTasks(ScriptModel model) {
     final running = <TaskStatusViewData>[];
     final runningName = model.runningTask.value.taskName.value.trim();
@@ -141,6 +143,15 @@ class _TaskStatusPanelState extends State<TaskStatusPanel> {
                 '${entry.$2.nextRun.value.trim()}',
             name: entry.$2.taskName.value.trim(),
             type: TaskStatusType.waiting,
+            timeText: entry.$2.nextRun.value.trim(),
+          ),
+      for (final entry in model.failedTaskList.indexed)
+        if (entry.$2.taskName.value.trim().isNotEmpty)
+          TaskStatusViewData(
+            rowId: 'failed::${entry.$1}::${entry.$2.taskName.value.trim()}::'
+                '${entry.$2.nextRun.value.trim()}',
+            name: entry.$2.taskName.value.trim(),
+            type: TaskStatusType.failed,
             timeText: entry.$2.nextRun.value.trim(),
           ),
     ];

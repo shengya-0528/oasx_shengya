@@ -154,7 +154,8 @@ class I18n {
       homeUnconfiguredTask = 'home_unconfigured_task';
   static const String homeRunningTask = 'home_running_task',
       homePendingTask = 'home_pending_task',
-      homeWaitingTask = 'home_waiting_task';
+      homeWaitingTask = 'home_waiting_task',
+      homeFailedTask = 'home_failed_task';
   static const String homeConnectionRetryHint = 'home_connection_retry_hint',
       homeConnectionRetryAction = 'home_connection_retry_action',
       homeEmptyScriptHint = 'home_empty_script_hint';
