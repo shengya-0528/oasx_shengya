@@ -131,6 +131,16 @@ class _TaskCatalogPanelState extends State<TaskCatalogPanel> {
     '地域鬼王', 'areaboss',
   };
 
+  /// 菜单/译名与后端 stats 的 task key 不一致时的补充别名。
+  ///
+  /// OAS 日志译名表（assets/log_zh_tasks.json）把 BondlingFairyland 记作
+  /// 「契灵抓捕」，而 oasx 菜单叫「契灵之境」，stats 后端因此以「契灵抓捕」
+  /// 为 key 返回战斗场次。这里补一条映射，让徽标能查到该计数。
+  static const Map<String, String> _countKeyAliases = <String, String>{
+    'bondlingfairyland': '契灵抓捕',
+    '契灵之境': '契灵抓捕',
+  };
+
   /// Whether [taskName] badges battle count instead of task run count.
   bool _usesBattleCount(String taskName) =>
       _battleCountTasks.contains(_countKey(taskName)) ||
@@ -143,11 +153,23 @@ class _TaskCatalogPanelState extends State<TaskCatalogPanel> {
     if (source.isEmpty) {
       return 0;
     }
-    final direct = source[_countKey(taskName)];
-    if (direct != null) {
-      return direct;
+    final candidates = <String>[
+      _countKey(taskName),
+      _countKey(taskName.tr),
+    ];
+    for (final key in List<String>.of(candidates)) {
+      final alias = _countKeyAliases[key];
+      if (alias != null && !candidates.contains(alias)) {
+        candidates.add(alias);
+      }
     }
-    return source[_countKey(taskName.tr)] ?? 0;
+    for (final key in candidates) {
+      final value = source[key];
+      if (value != null) {
+        return value;
+      }
+    }
+    return 0;
   }
 
   @override
